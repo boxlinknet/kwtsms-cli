@@ -20,7 +20,7 @@ Designed for developers, DevOps engineers, and AI agents that need to integrate 
 
 ## Requirements
 
-A kwtSMS account (free test account, no papers): https://www.kwtsms.com/cportal/signup/
+A kwtSMS account (free test account, no papers): https://www.kwtsms.com/cportal/signup/?utm_source=cli&utm_medium=readme&utm_campaign=integrations
 
 Test mode: `send --test` queues the message and does not deliver it. Its credits are held until you delete it from the Sending Queue.
 
