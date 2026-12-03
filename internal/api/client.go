@@ -52,10 +52,11 @@ type APIError struct {
 }
 
 // BalanceResponse is returned by POST /API/balance/
+// 2026-12-03 21:48 +03: credits are float64; the API may return decimal credits, an int64 field fails to decode (#2172)
 type BalanceResponse struct {
-	Result    string `json:"result"`
-	Available int64  `json:"available"`
-	Purchased int64  `json:"purchased"`
+	Result    string  `json:"result"`
+	Available float64 `json:"available"`
+	Purchased float64 `json:"purchased"`
 	APIError
 }
 
@@ -68,11 +69,12 @@ type SenderIDResponse struct {
 
 // SendResponse is returned by POST /API/send/
 type SendResponse struct {
-	Result        string `json:"result"`
-	MsgID         string `json:"msg-id"`
-	Numbers       int64  `json:"numbers"`
-	PointsCharged int64  `json:"points-charged"`
-	BalanceAfter  int64  `json:"balance-after"`
+	Result  string `json:"result"`
+	MsgID   string `json:"msg-id"`
+	Numbers int64  `json:"numbers"`
+	// 2026-12-03 21:48 +03: credits float64 (#2172)
+	PointsCharged float64 `json:"points-charged"`
+	BalanceAfter  float64 `json:"balance-after"`
 	APIError
 }
 

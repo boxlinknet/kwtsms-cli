@@ -16,10 +16,11 @@ import (
 )
 
 type entry struct {
-	Time    string   `json:"time"`
-	Numbers int64    `json:"numbers,omitempty"`
-	Charged int64    `json:"charged,omitempty"`
-	Balance int64    `json:"balance,omitempty"`
+	Time    string `json:"time"`
+	Numbers int64  `json:"numbers,omitempty"`
+	// 2026-12-03 21:48 +03: credits float64 (#2172)
+	Charged float64  `json:"charged,omitempty"`
+	Balance float64  `json:"balance,omitempty"`
 	MsgIDs  []string `json:"msg_ids,omitempty"`
 	Error   string   `json:"error,omitempty"`
 }

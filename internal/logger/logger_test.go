@@ -41,10 +41,10 @@ func TestLogSend_WritesJSON(t *testing.T) {
 		t.Errorf("Numbers = %d, want 5", e.Numbers)
 	}
 	if e.Charged != 5 {
-		t.Errorf("Charged = %d, want 5", e.Charged)
+		t.Errorf("Charged = %v, want 5", e.Charged)
 	}
 	if e.Balance != 995 {
-		t.Errorf("Balance = %d, want 995", e.Balance)
+		t.Errorf("Balance = %v, want 995", e.Balance)
 	}
 	if len(e.MsgIDs) != 1 || e.MsgIDs[0] != "aaa" {
 		t.Errorf("MsgIDs = %v, want [aaa]", e.MsgIDs)
@@ -70,7 +70,7 @@ func TestLogSend_MultiBatch(t *testing.T) {
 		t.Errorf("Numbers = %d, want 250", e.Numbers)
 	}
 	if e.Balance != 750 {
-		t.Errorf("Balance = %d, want 750 (last batch)", e.Balance)
+		t.Errorf("Balance = %v, want 750 (last batch)", e.Balance)
 	}
 	if len(e.MsgIDs) != 2 {
 		t.Errorf("MsgIDs len = %d, want 2", len(e.MsgIDs))

@@ -49,6 +49,16 @@ func TestFormatNumber(t *testing.T) {
 	}
 }
 
+// 2026-12-03 21:48 +03: decimal credits shown, whole numbers unchanged (#2172)
+func TestFormatCredits(t *testing.T) {
+	cases := map[float64]string{0: "0", 999: "999", 1234567: "1,234,567", 1234.5: "1,234.5", 0.25: "0.25", 12.999: "13", -0.5: "-0.5", -1500.75: "-1,500.75"}
+	for in, want := range cases {
+		if got := FormatCredits(in); got != want {
+			t.Errorf("FormatCredits(%v) = %q, want %q", in, got, want)
+		}
+	}
+}
+
 func TestPrintBalance(t *testing.T) {
 	out := captureStdout(t, func() {
 		PrintBalance(&api.BalanceResponse{Available: 1234, Purchased: 5000})

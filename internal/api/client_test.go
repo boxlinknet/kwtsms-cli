@@ -42,10 +42,22 @@ func TestGetBalance_OK(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if resp.Available != 1234 {
-		t.Errorf("Available = %d, want 1234", resp.Available)
+		t.Errorf("Available = %v, want 1234", resp.Available)
 	}
 	if resp.Purchased != 5000 {
-		t.Errorf("Purchased = %d, want 5000", resp.Purchased)
+		t.Errorf("Purchased = %v, want 5000", resp.Purchased)
+	}
+}
+
+// 2026-12-03 21:48 +03: decimal credits decode without error (#2172)
+func TestGetBalance_DecimalCredits(t *testing.T) {
+	serve(t, 200, map[string]interface{}{"result": "OK", "available": 1234.5, "purchased": 5000.25})
+	resp, err := GetBalance("user", "pass")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if resp.Available != 1234.5 || resp.Purchased != 5000.25 {
+		t.Errorf("got %v / %v, want 1234.5 / 5000.25", resp.Available, resp.Purchased)
 	}
 }
 
@@ -120,7 +132,7 @@ func TestSendSMS_OK(t *testing.T) {
 		t.Errorf("Numbers = %d, want 1", resp.Numbers)
 	}
 	if resp.BalanceAfter != 999 {
-		t.Errorf("BalanceAfter = %d, want 999", resp.BalanceAfter)
+		t.Errorf("BalanceAfter = %v, want 999", resp.BalanceAfter)
 	}
 }
 

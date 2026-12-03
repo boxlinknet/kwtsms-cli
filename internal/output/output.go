@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/kwtsms/kwtsms-cli/internal/api"
@@ -21,6 +22,21 @@ func PrintJSON(v interface{}) error {
 	}
 	fmt.Println(string(data))
 	return nil
+}
+
+// 2026-12-03 21:48 +03: FormatCredits shows decimal credits (#2172): integer part with commas, up to 2 decimals, trailing zeros cut.
+func FormatCredits(c float64) string {
+	s := strings.TrimRight(strings.TrimRight(fmt.Sprintf("%.2f", c), "0"), ".")
+	intPart, frac, _ := strings.Cut(s, ".")
+	n, _ := strconv.ParseInt(intPart, 10, 64)
+	out := FormatNumber(n)
+	if n == 0 && strings.HasPrefix(intPart, "-") {
+		out = "-0"
+	}
+	if frac != "" {
+		out += "." + frac
+	}
+	return out
 }
 
 // FormatNumber formats an integer with thousands separators (comma-separated).
@@ -46,8 +62,8 @@ func FormatNumber(n int64) string {
 
 // PrintBalance prints available and purchased credits in human-readable format.
 func PrintBalance(resp *api.BalanceResponse) {
-	fmt.Printf("Available:  %s\n", FormatNumber(resp.Available))
-	fmt.Printf("Purchased:  %s\n", FormatNumber(resp.Purchased))
+	fmt.Printf("Available:  %s\n", FormatCredits(resp.Available))
+	fmt.Printf("Purchased:  %s\n", FormatCredits(resp.Purchased))
 }
 
 // PrintSenderID prints one sender ID per line.
@@ -102,8 +118,8 @@ func PrintCoverage(raw json.RawMessage) {
 func PrintSend(resp *api.SendResponse) {
 	fmt.Println("Sent")
 	fmt.Printf("Numbers:    %s\n", FormatNumber(resp.Numbers))
-	fmt.Printf("Charged:    %s\n", FormatNumber(resp.PointsCharged))
-	fmt.Printf("Balance:    %s\n", FormatNumber(resp.BalanceAfter))
+	fmt.Printf("Charged:    %s\n", FormatCredits(resp.PointsCharged))
+	fmt.Printf("Balance:    %s\n", FormatCredits(resp.BalanceAfter))
 	fmt.Printf("MsgID:      %s\n", resp.MsgID)
 }
 
@@ -115,15 +131,17 @@ func PrintSendResults(responses []*api.SendResponse) {
 		PrintSend(responses[0])
 		return
 	}
-	var totalNumbers, totalCharged int64
+	// 2026-12-03 21:48 +03: charged is float64 (#2172)
+	var totalNumbers int64
+	var totalCharged float64
 	for _, r := range responses {
 		totalNumbers += r.Numbers
 		totalCharged += r.PointsCharged
 	}
 	fmt.Println("Sent")
 	fmt.Printf("Numbers:    %s\n", FormatNumber(totalNumbers))
-	fmt.Printf("Charged:    %s\n", FormatNumber(totalCharged))
-	fmt.Printf("Balance:    %s\n", FormatNumber(responses[len(responses)-1].BalanceAfter))
+	fmt.Printf("Charged:    %s\n", FormatCredits(totalCharged))
+	fmt.Printf("Balance:    %s\n", FormatCredits(responses[len(responses)-1].BalanceAfter))
 	for i, r := range responses {
 		if i == 0 {
 			fmt.Printf("MsgID:      %s\n", r.MsgID)
