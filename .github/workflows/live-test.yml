@@ -18,6 +18,8 @@ jobs:
       KWTSMS_USERNAME: ${{ secrets.KWTSMS_USERNAME }}
       KWTSMS_PASSWORD: ${{ secrets.KWTSMS_PASSWORD }}
       KWTSMS_TEST_NUMBER: ${{ secrets.KWTSMS_TEST_NUMBER }}
+      # 2026-12-09 15:28 +03: send needs a sender ID; KWT-SMS is the shared test sender (#2172, first run failed)
+      KWTSMS_SENDER: KWT-SMS
     steps:
       - name: Mask the login and the number
         run: |
