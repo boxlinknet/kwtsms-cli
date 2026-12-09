@@ -57,6 +57,9 @@ type BalanceResponse struct {
 	Result    string  `json:"result"`
 	Available float64 `json:"available"`
 	Purchased float64 `json:"purchased"`
+	// 2026-12-09 15:34 +03: prefer *-exact credit fields (#2172)
+	AvailableExact *float64 `json:"available-exact,omitempty"`
+	PurchasedExact *float64 `json:"purchased-exact,omitempty"`
 	APIError
 }
 
@@ -75,6 +78,9 @@ type SendResponse struct {
 	// 2026-12-03 21:48 +03: credits float64 (#2172)
 	PointsCharged float64 `json:"points-charged"`
 	BalanceAfter  float64 `json:"balance-after"`
+	// 2026-12-09 15:34 +03: prefer *-exact credit fields (#2172)
+	PointsChargedExact *float64 `json:"points-charged-exact,omitempty"`
+	BalanceAfterExact  *float64 `json:"balance-after-exact,omitempty"`
 	APIError
 }
 
@@ -192,6 +198,13 @@ func GetBalance(username, password string) (*BalanceResponse, error) {
 	if resp.Result == "ERROR" {
 		return nil, apiError(resp.Code, resp.Description)
 	}
+	// 2026-12-09 15:34 +03: prefer *-exact credit fields (#2172)
+	if resp.AvailableExact != nil {
+		resp.Available = *resp.AvailableExact
+	}
+	if resp.PurchasedExact != nil {
+		resp.Purchased = *resp.PurchasedExact
+	}
 	return &resp, nil
 }
 
@@ -273,6 +286,13 @@ func SendSMS(username, password, sender, numbers, message string, test bool) (*S
 	}
 	if resp.Result == "ERROR" {
 		return nil, apiError(resp.Code, resp.Description)
+	}
+	// 2026-12-09 15:34 +03: prefer *-exact credit fields (#2172)
+	if resp.PointsChargedExact != nil {
+		resp.PointsCharged = *resp.PointsChargedExact
+	}
+	if resp.BalanceAfterExact != nil {
+		resp.BalanceAfter = *resp.BalanceAfterExact
 	}
 	return &resp, nil
 }

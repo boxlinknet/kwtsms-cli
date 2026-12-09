@@ -299,3 +299,46 @@ func TestGetDLR_HTTPErrorNoBody(t *testing.T) {
 		t.Fatal("expected error on HTTP 500")
 	}
 }
+
+// 2026-12-09 15:35 +03: prefer *-exact credit fields, fixture values from the live API (#2172)
+func TestGetBalance_Exact(t *testing.T) {
+	serve(t, 200, map[string]interface{}{"result": "OK", "available": 44, "purchased": 0, "available-exact": 44.5, "purchased-exact": 0})
+	resp, err := GetBalance("user", "pass")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if resp.Available != 44.5 {
+		t.Errorf("Available = %v, want 44.5", resp.Available)
+	}
+}
+
+// 2026-12-09 15:35 +03: send answer with *-exact keys gives 2.5 / 44.5 (#2172)
+func TestSendSMS_Exact(t *testing.T) {
+	serve(t, 200, map[string]interface{}{
+		"result": "OK", "msg-id": "x", "numbers": 1,
+		"points-charged": 3, "balance-after": 44,
+		"points-charged-exact": 2.5, "balance-after-exact": 44.5,
+	})
+	resp, err := SendSMS("user", "pass", "MY-BRAND", "965XXXXXXXX", "Hello", true)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if resp.PointsCharged != 2.5 || resp.BalanceAfter != 44.5 {
+		t.Errorf("got %v / %v, want 2.5 / 44.5", resp.PointsCharged, resp.BalanceAfter)
+	}
+}
+
+// 2026-12-09 15:35 +03: answer without *-exact keys keeps the plain values (#2172)
+func TestSendSMS_NoExactKeepsPlain(t *testing.T) {
+	serve(t, 200, map[string]interface{}{
+		"result": "OK", "msg-id": "x", "numbers": 1,
+		"points-charged": 3, "balance-after": 44,
+	})
+	resp, err := SendSMS("user", "pass", "MY-BRAND", "965XXXXXXXX", "Hello", true)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if resp.PointsCharged != 3 || resp.BalanceAfter != 44 {
+		t.Errorf("got %v / %v, want 3 / 44", resp.PointsCharged, resp.BalanceAfter)
+	}
+}
